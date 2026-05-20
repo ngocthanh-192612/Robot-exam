@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm Tra Robot mBot 2 🤖</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563EB;
+    --sky: #38BDF8;
+    --yellow: #FBBF24;
+    --green: #22C55E;
+    --red: #EF4444;
+    --purple: #A855F7;
+    --orange: #F97316;
+    --bg: #EFF6FF;
+    --card: #FFFFFF;
+    --text: #1E3A5F;
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 15%, rgba(56,189,248,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(168,85,247,0.10) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(251,191,36,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 32px 20px 24px;
+    background: linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #0EA5E9 100%);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(37,99,235,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -20px; left: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .robot-icon {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 8px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    line-height: 1.2;
+  }
+  .header p {
+    color: rgba(255,255,255,0.85);
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  /* TIMER */
+  .timer-bar {
+    background: white;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 3px solid var(--sky);
+  }
+  .timer-icon { font-size: 28px; }
+  .timer-label { font-weight: 800; font-size: 1rem; color: var(--text); flex: 1; }
+  .timer-display {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--blue);
+    background: var(--bg);
+    padding: 4px 16px;
+    border-radius: 12px;
+    min-width: 90px;
+    text-align: center;
+  }
+  .timer-display.warning { color: var(--orange); animation: pulse 1s infinite; }
+  .timer-display.danger { color: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 12px;
+    background: #DBEAFE;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--sky));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+  .progress-text {
+    text-align: center;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  /* SCORE BADGE */
+  .score-badge {
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--purple);
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: white;
+  }
+  .section-move { background: linear-gradient(135deg, #2563EB, #38BDF8); }
+  .section-light { background: linear-gradient(135deg, #F59E0B, #FBBF24); color: #1E3A5F; }
+  .section-sound { background: linear-gradient(135deg, #8B5CF6, #A855F7); }
+  .section-bonus { background: linear-gradient(135deg, #10B981, #22C55E); }
+  .section-icon { font-size: 28px; }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    border-left: 5px solid var(--blue);
+    transition: transform 0.2s;
+  }
+  .question-card:hover { transform: translateY(-2px); }
+  .question-card.move-card { border-color: var(--blue); }
+  .question-card.light-card { border-color: var(--yellow); }
+  .question-card.sound-card { border-color: var(--purple); }
+  .question-card.bonus-card { border-color: var(--green); }
+
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    min-width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.95rem;
+    color: white;
+    flex-shrink: 0;
+  }
+  .move-num { background: var(--blue); }
+  .light-num { background: var(--yellow); color: #1E3A5F; }
+  .sound-num { background: var(--purple); }
+  .bonus-num { background: var(--green); }
+
+  .q-text {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+    flex: 1;
+  }
+  .q-emoji { font-size: 1.1rem; margin-right: 4px; }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-left: 48px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2.5px solid #DBEAFE;
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .option:hover { border-color: var(--sky); background: #EFF6FF; transform: translateX(4px); }
+  .option.selected { border-color: var(--blue); background: #DBEAFE; }
+  .option.correct { border-color: var(--green); background: #DCFCE7; }
+  .option.wrong { border-color: var(--red); background: #FEE2E2; }
+  .option-letter {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    background: white;
+    border: 2px solid currentColor;
+    flex-shrink: 0;
+  }
+
+  /* FILL IN */
+  .fill-input {
+    margin-left: 48px;
+    margin-top: 4px;
+  }
+  .fill-input input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2.5px solid #DBEAFE;
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .fill-input input:focus { border-color: var(--blue); }
+  .fill-input input.correct { border-color: var(--green); background: #DCFCE7; }
+  .fill-input input.wrong { border-color: var(--red); background: #FEE2E2; }
+
+  /* IMAGE hint */
+  .q-image-hint {
+    margin-left: 48px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background: #FFF7ED;
+    border-radius: 12px;
+    border: 2px dashed var(--orange);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #92400E;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    margin-left: 48px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #DCFCE7; color: #166534; }
+  .feedback.bad { background: #FEE2E2; color: #991B1B; }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: none;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), var(--sky)); color: white; }
+  .btn-secondary { background: white; color: var(--blue); border: 3px solid var(--blue); }
+  .btn-green { background: linear-gradient(135deg, #059669, var(--green)); color: white; }
+
+  /* RESULT SCREEN */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    margin-top: 20px;
+  }
+  .result-emoji { font-size: 80px; display: block; margin-bottom: 16px; animation: bounce 1.5s infinite; }
+  .result-title { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 800; color: var(--text); }
+  .result-score { font-size: 3.5rem; font-weight: 900; font-family: 'Baloo 2', cursive; color: var(--blue); margin: 8px 0; }
+  .result-msg { font-size: 1.1rem; font-weight: 700; color: #4B5563; margin-bottom: 20px; }
+  .result-detail { font-size: 0.95rem; color: #6B7280; font-weight: 700; }
+
+  .star-row { display: flex; justify-content: center; gap: 8px; font-size: 2.5rem; margin: 12px 0; }
+
+  /* START SCREEN */
+  #start-screen {
+    text-align: center;
+    padding: 32px 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+  #start-screen h2 { font-family: 'Baloo 2', cursive; font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .info-card {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 16px 8px;
+    font-weight: 800;
+  }
+  .info-card .ic-icon { font-size: 2rem; display: block; margin-bottom: 4px; }
+  .info-card .ic-val { font-size: 1.2rem; font-weight: 900; color: var(--blue); }
+  .info-card .ic-lab { font-size: 0.8rem; color: #6B7280; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: fall 3s linear forwards;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.4rem; }
+    .info-grid { grid-template-columns: repeat(3,1fr); }
+    .options { margin-left: 0; }
+    .fill-input { margin-left: 0; }
+    .feedback { margin-left: 0; }
+    .q-image-hint { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="robot-icon">🤖</span>
+    <h1>Kiểm Tra Robot mBot 2</h1>
+    <p>🎓 Dành cho học sinh Lớp 2 &nbsp;|&nbsp; ⏱ 30 phút</p>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <h2>📋 Thông tin bài kiểm tra</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <span class="ic-icon">❓</span>
+        <div class="ic-val">15</div>
+        <div class="ic-lab">Câu hỏi</div>
+      </div>
+      <div class="info-card">
+        <span class="ic-icon">⏱</span>
+        <div class="ic-val">30</div>
+        <div class="ic-lab">Phút</div>
+      </div>
+      <div class="info-card">
+        <span class="ic-icon">⭐</span>
+        <div class="ic-val">100</div>
+        <div class="ic-lab">Điểm tối đa</div>
+      </div>
+    </div>
+    <p style="font-weight:700;color:#4B5563;margin-bottom:20px;line-height:1.6;">
+      🚗 <b>Di chuyển</b> &nbsp;💡 <b>Đèn LED</b> &nbsp;🔊 <b>Âm thanh</b><br>
+      Trả lời thật cẩn thận nhé! Mỗi câu đúng được cộng điểm!
+    </p>
+    <button class="btn btn-primary" onclick="startQuiz()">🚀 Bắt đầu làm bài!</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" style="display:none;">
+    <div class="timer-bar">
+      <span class="timer-icon">⏱</span>
+      <span class="timer-label">Thời gian còn lại:</span>
+      <div class="timer-display" id="timer">30:00</div>
+    </div>
+
+    <div class="progress-text" id="progress-text">Câu 0 / 15</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="score-badge" id="score-badge">⭐ Điểm: 0 / 100</div>
+
+    <!-- SECTION 1: DI CHUYỂN -->
+    <div class="section-title section-move">
+      <span class="section-icon">🚗</span>
+      Phần 1: Di Chuyển (5 câu – 30 điểm)
+    </div>
+
+    <div class="question-card move-card" id="qc1">
+      <div class="question-header">
+        <div class="q-num move-num">1</div>
+        <div class="q-text"><span class="q-emoji">🤖</span>Khi muốn robot <b>đi thẳng về phía trước</b>, em cần làm gì?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q1','A')"><span class="option-letter">A</span>Bấm nút dừng</div>
+        <div class="option" onclick="selectOption(this,'q1','B')"><span class="option-letter">B</span>Kéo khối "Di chuyển về phía trước" vào chương trình</div>
+        <div class="option" onclick="selectOption(this,'q1','C')"><span class="option-letter">C</span>Tắt robot đi</div>
+        <div class="option" onclick="selectOption(this,'q1','D')"><span class="option-letter">D</span>Lắc robot qua lại</div>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="question-card move-card" id="qc2">
+      <div class="question-header">
+        <div class="q-num move-num">2</div>
+        <div class="q-text"><span class="q-emoji">↩️</span>Muốn robot <b>quay sang trái</b>, em chọn khối lệnh nào?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q2','A')"><span class="option-letter">A</span>Quay sang phải</div>
+        <div class="option" onclick="selectOption(this,'q2','B')"><span class="option-letter">B</span>Đi về phía trước</div>
+        <div class="option" onclick="selectOption(this,'q2','C')"><span class="option-letter">C</span>Quay sang trái</div>
+        <div class="option" onclick="selectOption(this,'q2','D')"><span class="option-letter">D</span>Dừng lại</div>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="question-card move-card" id="qc3">
+      <div class="question-header">
+        <div class="q-num move-num">3</div>
+        <div class="q-text"><span class="q-emoji">🛑</span>Robot đang chạy. Em muốn robot <b>dừng lại</b>. Em dùng khối lệnh gì?</div>
+      </div>
+      <div class="fill-input">
+        <input type="text" id="q3" placeholder="Viết câu trả lời của em vào đây..." oninput="checkFill(this,'q3',['dừng','stop','dừng lại','khối dừng'])">
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <div class="question-card move-card" id="qc4">
+      <div class="question-header">
+        <div class="q-num move-num">4</div>
+        <div class="q-text"><span class="q-emoji">🔢</span>Robot di chuyển với <b>tốc độ 50</b>. Nếu đổi thành <b>tốc độ 100</b>, robot sẽ như thế nào?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q4','A')"><span class="option-letter">A</span>Chạy chậm hơn</div>
+        <div class="option" onclick="selectOption(this,'q4','B')"><span class="option-letter">B</span>Chạy nhanh hơn</div>
+        <div class="option" onclick="selectOption(this,'q4','C')"><span class="option-letter">C</span>Dừng lại</div>
+        <div class="option" onclick="selectOption(this,'q4','D')"><span class="option-letter">D</span>Đi lùi</div>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <div class="question-card move-card" id="qc5">
+      <div class="question-header">
+        <div class="q-num move-num">5</div>
+        <div class="q-text"><span class="q-emoji">🔄</span>Em muốn robot <b>đi thẳng 2 giây rồi dừng</b>. Thứ tự các khối đúng là:</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q5','A')"><span class="option-letter">A</span>Dừng → Đi thẳng → Chờ 2 giây</div>
+        <div class="option" onclick="selectOption(this,'q5','B')"><span class="option-letter">B</span>Đi thẳng → Chờ 2 giây → Dừng</div>
+        <div class="option" onclick="selectOption(this,'q5','C')"><span class="option-letter">C</span>Chờ 2 giây → Dừng → Đi thẳng</div>
+        <div class="option" onclick="selectOption(this,'q5','D')"><span class="option-letter">D</span>Đi thẳng → Dừng → Chờ 2 giây</div>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+
+    <!-- SECTION 2: ĐÈN -->
+    <div class="section-title section-light" style="margin-top:28px;">
+      <span class="section-icon">💡</span>
+      Phần 2: Đèn LED (5 câu – 35 điểm)
+    </div>
+
+    <div class="question-card light-card" id="qc6">
+      <div class="question-header">
+        <div class="q-num light-num">6</div>
+        <div class="q-text"><span class="q-emoji">🔴</span>Em muốn đèn robot sáng màu <b>đỏ</b>. Em cần chọn màu nào trong khối đèn?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q6','A')"><span class="option-letter">A</span>🟡 Màu vàng</div>
+        <div class="option" onclick="selectOption(this,'q6','B')"><span class="option-letter">B</span>🔵 Màu xanh dương</div>
+        <div class="option" onclick="selectOption(this,'q6','C')"><span class="option-letter">C</span>🔴 Màu đỏ</div>
+        <div class="option" onclick="selectOption(this,'q6','D')"><span class="option-letter">D</span>⚫ Màu đen</div>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <div class="question-card light-card" id="qc7">
+      <div class="question-header">
+        <div class="q-num light-num">7</div>
+        <div class="q-text"><span class="q-emoji">💡</span>Để <b>tắt đèn</b> trên robot, em làm gì?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q7','A')"><span class="option-letter">A</span>Đặt màu đèn thành <b>đen</b> hoặc dùng khối "Tắt đèn"</div>
+        <div class="option" onclick="selectOption(this,'q7','B')"><span class="option-letter">B</span>Đặt tốc độ robot thành 0</div>
+        <div class="option" onclick="selectOption(this,'q7','C')"><span class="option-letter">C</span>Phát âm thanh to</div>
+        <div class="option" onclick="selectOption(this,'q7','D')"><span class="option-letter">D</span>Cho robot quay vòng</div>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+    <div class="question-card light-card" id="qc8">
+      <div class="question-header">
+        <div class="q-num light-num">8</div>
+        <div class="q-text"><span class="q-emoji">🌈</span>Robot mBot 2 có đèn LED ở đâu?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q8','A')"><span class="option-letter">A</span>Chỉ ở bánh xe</div>
+        <div class="option" onclick="selectOption(this,'q8','B')"><span class="option-letter">B</span>Ở phía trước và hai bên thân robot</div>
+        <div class="option" onclick="selectOption(this,'q8','C')"><span class="option-letter">C</span>Chỉ ở bên trong</div>
+        <div class="option" onclick="selectOption(this,'q8','D')"><span class="option-letter">D</span>Robot không có đèn</div>
+      </div>
+      <div class="feedback" id="fb8"></div>
+    </div>
+
+    <div class="question-card light-card" id="qc9">
+      <div class="question-header">
+        <div class="q-num light-num">9</div>
+        <div class="q-text"><span class="q-emoji">✨</span>Em muốn đèn <b>nhấp nháy</b> (bật rồi tắt rồi lại bật). Em cần dùng thêm khối gì?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q9','A')"><span class="option-letter">A</span>Khối "Chờ" (Wait) để tạo khoảng dừng</div>
+        <div class="option" onclick="selectOption(this,'q9','B')"><span class="option-letter">B</span>Khối "Đi thẳng"</div>
+        <div class="option" onclick="selectOption(this,'q9','C')"><span class="option-letter">C</span>Khối "Phát nhạc"</div>
+        <div class="option" onclick="selectOption(this,'q9','D')"><span class="option-letter">D</span>Không cần thêm gì</div>
+      </div>
+      <div class="feedback" id="fb9"></div>
+    </div>
+
+    <div class="question-card light-card" id="qc10">
+      <div class="question-header">
+        <div class="q-num light-num">10</div>
+        <div class="q-text"><span class="q-emoji">🟢</span>Em lập trình: <b>Đèn sáng xanh → Chờ 1 giây → Đèn sáng đỏ</b>. Lúc đầu đèn sáng màu gì?</div>
+      </div>
+      <div class="fill-input">
+        <input type="text" id="q10" placeholder="Viết màu sắc vào đây..." oninput="checkFill(this,'q10',['xanh','xanh lá','green','xanh lá cây'])">
+      </div>
+      <div class="feedback" id="fb10"></div>
+    </div>
+
+    <!-- SECTION 3: ÂM THANH -->
+    <div class="section-title section-sound" style="margin-top:28px;">
+      <span class="section-icon">🔊</span>
+      Phần 3: Âm Thanh (5 câu – 35 điểm)
+    </div>
+
+    <div class="question-card sound-card" id="qc11">
+      <div class="question-header">
+        <div class="q-num sound-num">11</div>
+        <div class="q-text"><span class="q-emoji">🎵</span>Em muốn robot <b>phát ra tiếng bíp</b>. Em dùng khối lệnh nào?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q11','A')"><span class="option-letter">A</span>Khối "Đèn LED"</div>
+        <div class="option" onclick="selectOption(this,'q11','B')"><span class="option-letter">B</span>Khối "Phát âm thanh" (Play sound)</div>
+        <div class="option" onclick="selectOption(this,'q11','C')"><span class="option-letter">C</span>Khối "Di chuyển"</div>
+        <div class="option" onclick="selectOption(this,'q11','D')"><span class="option-letter">D</span>Khối "Dừng"</div>
+      </div>
+      <div class="feedback" id="fb11"></div>
+    </div>
+
+    <div class="question-card sound-card" id="qc12">
+      <div class="question-header">
+        <div class="q-num sound-num">12</div>
+        <div class="q-text"><span class="q-emoji">🔈</span>Nếu em muốn âm thanh <b>to hơn</b>, em thay đổi gì trong khối âm thanh?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q12','A')"><span class="option-letter">A</span>Tăng số âm lượng (volume) lên</div>
+        <div class="option" onclick="selectOption(this,'q12','B')"><span class="option-letter">B</span>Giảm số âm lượng xuống</div>
+        <div class="option" onclick="selectOption(this,'q12','C')"><span class="option-letter">C</span>Thay màu đèn</div>
+        <div class="option" onclick="selectOption(this,'q12','D')"><span class="option-letter">D</span>Tăng tốc độ robot</div>
+      </div>
+      <div class="feedback" id="fb12"></div>
+    </div>
+
+    <div class="question-card sound-card" id="qc13">
+      <div class="question-header">
+        <div class="q-num sound-num">13</div>
+        <div class="q-text"><span class="q-emoji">🎶</span>Robot có thể phát <b>nốt nhạc</b> được không?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q13','A')"><span class="option-letter">A</span>Không, robot chỉ phát tiếng bíp</div>
+        <div class="option" onclick="selectOption(this,'q13','B')"><span class="option-letter">B</span>Có, robot có thể phát nốt nhạc bằng khối âm thanh</div>
+        <div class="option" onclick="selectOption(this,'q13','C')"><span class="option-letter">C</span>Chỉ khi robot đang chạy</div>
+        <div class="option" onclick="selectOption(this,'q13','D')"><span class="option-letter">D</span>Chỉ khi đèn đang tắt</div>
+      </div>
+      <div class="feedback" id="fb13"></div>
+    </div>
+
+    <div class="question-card sound-card" id="qc14">
+      <div class="question-header">
+        <div class="q-num sound-num">14</div>
+        <div class="q-text"><span class="q-emoji">🤔</span>Em muốn robot <b>vừa đi vừa phát nhạc</b>. Điều đó có thể làm được không?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q14','A')"><span class="option-letter">A</span>Không được, chỉ làm 1 việc thôi</div>
+        <div class="option" onclick="selectOption(this,'q14','B')"><span class="option-letter">B</span>Được, em đặt cả 2 khối vào chương trình</div>
+        <div class="option" onclick="selectOption(this,'q14','C')"><span class="option-letter">C</span>Chỉ khi dùng 2 robot</div>
+        <div class="option" onclick="selectOption(this,'q14','D')"><span class="option-letter">D</span>Cần hỏi giáo viên mới biết</div>
+      </div>
+      <div class="feedback" id="fb14"></div>
+    </div>
+
+    <div class="question-card sound-card" id="qc15">
+      <div class="question-header">
+        <div class="q-num sound-num">15</div>
+        <div class="q-text"><span class="q-emoji">🏁</span>Em lập trình robot: <b>Đi thẳng 3 giây → Dừng → Phát tiếng bíp → Đèn sáng vàng</b>. Lúc robot dừng, chuyện gì xảy ra TIẾP THEO?</div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this,'q15','A')"><span class="option-letter">A</span>Đèn sáng vàng ngay</div>
+        <div class="option" onclick="selectOption(this,'q15','B')"><span class="option-letter">B</span>Robot đi thẳng tiếp</div>
+        <div class="option" onclick="selectOption(this,'q15','C')"><span class="option-letter">C</span>Robot phát tiếng bíp</div>
+        <div class="option" onclick="selectOption(this,'q15','D')"><span class="option-letter">D</span>Tất cả xảy ra cùng lúc</div>
+      </div>
+      <div class="feedback" id="fb15"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="resetQuiz()">🔄 Làm lại</button>
+      <button class="btn btn-green" onclick="submitQuiz()">✅ Nộp bài!</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <span class="result-emoji" id="result-emoji">🎉</span>
+    <div class="result-title" id="result-title">Chúc mừng!</div>
+    <div class="star-row" id="star-row"></div>
+    <div class="result-score" id="result-score">0 / 100</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-detail" id="result-detail"></div>
+    <div class="btn-row" style="margin-top:24px;">
+      <button class="btn btn-secondary" onclick="resetQuiz()">🔄 Làm lại từ đầu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ANSWERS = {
+  q1: 'B', q2: 'C', q4: 'B', q5: 'B',
+  q6: 'C', q7: 'A', q8: 'B', q9: 'A',
+  q11: 'B', q12: 'A', q13: 'B', q14: 'B', q15: 'C'
+};
+const POINTS = {
+  q1:6, q2:6, q3:6, q4:6, q5:6,
+  q6:7, q7:7, q8:7, q9:7, q10:7,
+  q11:7, q12:7, q13:7, q14:7, q15:7
+};
+const FEEDBACK_OK = {
+  q1:'🎉 Đúng rồi! Khối "Di chuyển về phía trước" giúp robot đi thẳng!',
+  q2:'🎉 Chính xác! Khối "Quay sang trái" làm robot rẽ trái!',
+  q3:'🎉 Giỏi quá! Khối "Dừng" hoặc "Stop" sẽ dừng robot lại!',
+  q4:'🎉 Đúng! Số lớn hơn = chạy nhanh hơn!',
+  q5:'🎉 Tuyệt vời! Đúng thứ tự: Đi → Chờ → Dừng!',
+  q6:'🎉 Chính xác! Chọn màu đỏ thì đèn sáng đỏ!',
+  q7:'🎉 Đúng rồi! Màu đen = tắt đèn!',
+  q8:'🎉 Giỏi! Đèn LED ở phía trước và hai bên robot!',
+  q9:'🎉 Đúng! Bật đèn → Chờ → Tắt đèn → Chờ → Lặp lại = nhấp nháy!',
+  q10:'🎉 Chính xác! Lệnh đầu tiên là đèn xanh!',
+  q11:'🎉 Đúng rồi! Khối "Phát âm thanh" cho robot phát tiếng!',
+  q12:'🎉 Tuyệt! Tăng âm lượng = tiếng to hơn!',
+  q13:'🎉 Đúng! Robot mBot 2 có thể phát nốt nhạc!',
+  q14:'🎉 Chính xác! Đặt cả 2 khối là được!',
+  q15:'🎉 Giỏi lắm! Sau khi dừng, robot phát tiếng bíp theo đúng thứ tự!'
+};
+const FEEDBACK_BAD = {
+  q1:'💡 Đáp án đúng là B: Khối "Di chuyển về phía trước"!',
+  q2:'💡 Đáp án đúng là C: Khối "Quay sang trái"!',
+  q3:'💡 Em cần dùng khối "Dừng" (Stop) để robot đứng lại!',
+  q4:'💡 Đáp án đúng là B: Số to hơn thì chạy nhanh hơn!',
+  q5:'💡 Đáp án đúng là B: Đi thẳng → Chờ 2 giây → Dừng!',
+  q6:'💡 Đáp án đúng là C: Chọn màu đỏ!',
+  q7:'💡 Đáp án đúng là A: Màu đen = tắt đèn!',
+  q8:'💡 Đáp án đúng là B: Ở phía trước và hai bên!',
+  q9:'💡 Đáp án đúng là A: Dùng khối "Chờ" để tạo khoảng dừng!',
+  q10:'💡 Lệnh đầu tiên là đèn xanh, nên đèn sáng màu xanh lúc đầu!',
+  q11:'💡 Đáp án đúng là B: Khối "Phát âm thanh"!',
+  q12:'💡 Đáp án đúng là A: Tăng số âm lượng!',
+  q13:'💡 Đáp án đúng là B: Có thể phát nốt nhạc được!',
+  q14:'💡 Đáp án đúng là B: Đặt cả 2 khối vào chương trình!',
+  q15:'💡 Đáp án đúng là C: Robot phát tiếng bíp sau khi dừng!'
+};
+
+let score = 0;
+let answered = {};
+let timerInterval;
+let timeLeft = 30 * 60;
+let quizStarted = false;
+
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    const display = document.getElementById('timer');
+    display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    display.className = 'timer-display';
+    if (timeLeft <= 300) display.classList.add('warning');
+    if (timeLeft <= 60) display.classList.add('danger');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+function selectOption(el, qid, choice) {
+  if (answered[qid]) return;
+  const correct = ANSWERS[qid];
+  const siblings = el.parentElement.querySelectorAll('.option');
+  siblings.forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+
+  setTimeout(() => {
+    siblings.forEach(s => {
+      const letter = s.querySelector('.option-letter').textContent;
+      if (letter === correct) s.classList.add('correct');
+    });
+    if (choice !== correct) el.classList.add('wrong');
+
+    const fb = document.getElementById('fb' + qid.replace('q',''));
+    fb.className = 'feedback show ' + (choice === correct ? 'ok' : 'bad');
+    fb.textContent = choice === correct ? FEEDBACK_OK[qid] : FEEDBACK_BAD[qid];
+
+    if (choice === correct && !answered[qid]) {
+      score += POINTS[qid];
+      answered[qid] = true;
+    } else if (!answered[qid]) {
+      answered[qid] = false;
+    }
+    updateProgress();
+  }, 150);
+}
+
+function checkFill(input, qid, acceptedAnswers) {
+  if (answered[qid] !== undefined) return;
+  const val = input.value.trim().toLowerCase();
+  if (val.length < 2) return;
+  const isCorrect = acceptedAnswers.some(a => val.includes(a));
+  input.className = isCorrect ? 'correct' : '';
+
+  const numStr = qid.replace('q','');
+  const fb = document.getElementById('fb' + numStr);
+  if (isCorrect) {
+    fb.className = 'feedback show ok';
+    fb.textContent = FEEDBACK_OK[qid];
+    if (answered[qid] === undefined) {
+      score += POINTS[qid];
+      answered[qid] = true;
+    }
+    input.disabled = true;
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const total = 15;
+  const done = Object.keys(answered).length;
+  document.getElementById('progress-fill').style.width = (done/total*100) + '%';
+  document.getElementById('progress-text').textContent = `Câu ${done} / ${total}`;
+  document.getElementById('score-badge').textContent = `⭐ Điểm: ${score} / 100`;
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  // Auto-mark unanswered fill-ins as wrong
+  ['q3','q10'].forEach(qid => {
+    if (answered[qid] === undefined) answered[qid] = false;
+  });
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const pct = score;
+  let emoji, title, msg, stars;
+  if (pct >= 90) { emoji='🏆'; title='Xuất sắc!'; msg='Em giỏi lắm! Em là siêu anh hùng robot! 🦸'; stars='⭐⭐⭐'; }
+  else if (pct >= 70) { emoji='🎉'; title='Giỏi lắm!'; msg='Em làm rất tốt! Tiếp tục luyện tập nhé! 💪'; stars='⭐⭐'; }
+  else if (pct >= 50) { emoji='😊'; title='Cố lên nào!'; msg='Em đã cố gắng! Ôn lại bài rồi thử lại nhé! 📚'; stars='⭐'; }
+  else { emoji='🤗'; title='Không sao!'; msg='Học lại rồi làm lại sẽ giỏi hơn! Robot chờ em! 🤖'; stars=''; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = score + ' / 100';
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-detail').textContent =
+    `Số câu đúng: ${Object.values(answered).filter(v=>v===true).length} / 15`;
+  document.getElementById('star-row').textContent = stars;
+
+  if (pct >= 70) launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#2563EB','#FBBF24','#22C55E','#EF4444','#A855F7','#38BDF8'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${Math.random()*100}vw;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-duration:${2+Math.random()*2}s;
+        animation-delay:${Math.random()*0.5}s;
+        width:${8+Math.random()*8}px;
+        height:${8+Math.random()*8}px;
+        border-radius:${Math.random()>0.5?'50%':'3px'};
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 40);
+  }
+}
+
+function resetQuiz() {
+  clearInterval(timerInterval);
+  score = 0; answered = {}; timeLeft = 30*60;
+
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+
+  document.getElementById('timer').textContent = '30:00';
+  document.getElementById('timer').className = 'timer-display';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-text').textContent = 'Câu 0 / 15';
+  document.getElementById('score-badge').textContent = '⭐ Điểm: 0 / 100';
+
+  // Reset all options
+  document.querySelectorAll('.option').forEach(o => {
+    o.classList.remove('selected','correct','wrong');
+  });
+  document.querySelectorAll('.feedback').forEach(f => {
+    f.className = 'feedback';
+    f.textContent = '';
+  });
+  document.querySelectorAll('.fill-input input').forEach(i => {
+    i.value = ''; i.className = ''; i.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
